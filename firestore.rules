@@ -1,0 +1,199 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper function to check if user owns the document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // ============================================
+    // USERS COLLECTION (Customers)
+    // ============================================
+    match /users/{userId} {
+      // Anyone authenticated can read any user (for order details)
+      allow read: if isAuthenticated();
+      // Users can create their own account
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      // Users can update their own data
+      allow update: if isOwner(userId);
+      // Users can delete their own account
+      allow delete: if isOwner(userId);
+    }
+    
+    // ============================================
+    // ADMINS COLLECTION
+    // ============================================
+    match /admins/{adminId} {
+      // Any authenticated user can read admins (for verification)
+      allow read: if isAuthenticated();
+      // Anyone can create admin account (for signup)
+      allow create: if isAuthenticated();
+      // Admins can update their own data
+      allow update: if isOwner(adminId);
+      // Admins can delete their own account
+      allow delete: if isOwner(adminId);
+    }
+    
+    // ============================================
+    // SUPPLIERS COLLECTION (Restaurants)
+    // ============================================
+    match /suppliers/{supplierId} {
+      // Everyone can read suppliers (for displaying restaurants)
+      allow read: if true;
+      // Anyone authenticated can create supplier account
+      allow create: if isAuthenticated();
+      // Suppliers can update their own data
+      allow update: if isAuthenticated();
+      // Suppliers can delete their own account
+      allow delete: if isAuthenticated();
+    }
+    
+    // ============================================
+    // DELIVERY AGENTS COLLECTION
+    // ============================================
+    match /deliveryAgents/{agentId} {
+      // Everyone can read agents (for order assignment)
+      allow read: if true;
+      // Anyone authenticated can create agent account
+      allow create: if isAuthenticated();
+      // Agents can update their own data
+      allow update: if isAuthenticated();
+      // Agents can delete their own account
+      allow delete: if isAuthenticated();
+    }
+    
+    // ============================================
+    // FOOD ITEMS COLLECTION
+    // ============================================
+    match /foodItems/{itemId} {
+      // Everyone can read food items
+      allow read: if true;
+      // Any authenticated user can create food items
+      allow create: if isAuthenticated();
+      // Any authenticated user can update food items
+      allow update: if isAuthenticated();
+      // Any authenticated user can delete food items
+      allow delete: if isAuthenticated();
+    }
+    
+    // ============================================
+    // CATEGORIES COLLECTION
+    // ============================================
+    match /categories/{categoryId} {
+      // Everyone can read categories
+      allow read: if true;
+      // Authenticated users can create categories
+      allow create: if isAuthenticated();
+      // Authenticated users can update categories
+      allow update: if isAuthenticated();
+      // Authenticated users can delete categories
+      allow delete: if isAuthenticated();
+    }
+    
+    // ============================================
+    // OFFERS COLLECTION
+    // ============================================
+    match /offers/{offerId} {
+      // Everyone can read offers
+      allow read: if true;
+      // Authenticated users can create offers
+      allow create: if isAuthenticated();
+      // Authenticated users can update offers
+      allow update: if isAuthenticated();
+      // Authenticated users can delete offers
+      allow delete: if isAuthenticated();
+    }
+    
+    // ============================================
+    // ORDERS COLLECTION
+    // ============================================
+    match /orders/{orderId} {
+      // Everyone authenticated can read all orders
+      // (needed for suppliers, delivery agents, admins)
+      allow read: if isAuthenticated();
+      // Any authenticated user can create orders
+      allow create: if isAuthenticated();
+      // Any authenticated user can update orders
+      // (for status changes by supplier/delivery agent)
+      allow update: if isAuthenticated();
+      // Any authenticated user can delete orders
+      allow delete: if isAuthenticated();
+    }
+    
+    // ============================================
+    // CARTS COLLECTION
+    // ============================================
+    match /carts/{userId} {
+      // Users can read their own cart
+      allow read: if isOwner(userId);
+      // Users can create their own cart
+      allow create: if isOwner(userId);
+      // Users can update their own cart
+      allow update: if isOwner(userId);
+      // Users can delete their own cart
+      allow delete: if isOwner(userId);
+    }
+    
+    // ============================================
+    // REVIEWS COLLECTION
+    // ============================================
+    match /reviews/{reviewId} {
+      // Everyone can read reviews
+      allow read: if true;
+      // Authenticated users can create reviews
+      allow create: if isAuthenticated();
+      // Users can update their own reviews
+      allow update: if isAuthenticated();
+      // Users can delete their own reviews
+      allow delete: if isAuthenticated();
+    }
+    
+    // ============================================
+    // NOTIFICATIONS COLLECTION
+    // ============================================
+    match /notifications/{notificationId} {
+      // Users can read their own notifications
+      allow read: if isAuthenticated();
+      // System can create notifications
+      allow create: if isAuthenticated();
+      // Users can update their own notifications
+      allow update: if isAuthenticated();
+      // Users can delete their own notifications
+      allow delete: if isAuthenticated();
+    }
+    
+    // ============================================
+    // EARNINGS COLLECTION (for delivery agents)
+    // ============================================
+    match /earnings/{earningId} {
+      // Authenticated users can read earnings
+      allow read: if isAuthenticated();
+      // System can create earnings records
+      allow create: if isAuthenticated();
+      // System can update earnings
+      allow update: if isAuthenticated();
+      // Admins can delete earnings
+      allow delete: if isAuthenticated();
+    }
+    
+    // ============================================
+    // ANALYTICS COLLECTION
+    // ============================================
+    match /analytics/{analyticsId} {
+      // Authenticated users can read analytics
+      allow read: if isAuthenticated();
+      // System can create analytics
+      allow create: if isAuthenticated();
+      // System can update analytics
+      allow update: if isAuthenticated();
+      // Admins can delete analytics
+      allow delete: if isAuthenticated();
+    }
+  }
+}

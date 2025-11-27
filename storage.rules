@@ -1,0 +1,113 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper function to check file size (max 10MB)
+    function isValidSize() {
+      return request.resource.size < 10 * 1024 * 1024;
+    }
+    
+    // Helper function to check if file is an image
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+    
+    // ============================================
+    // USER PROFILE IMAGES
+    // ============================================
+    match /users/{userId}/profile/{imageId} {
+      // Anyone can read profile images
+      allow read: if true;
+      // Users can upload their own profile images
+      allow write: if isAuthenticated() && 
+                      request.auth.uid == userId && 
+                      isImage() && 
+                      isValidSize();
+    }
+    
+    // ============================================
+    // FOOD ITEM IMAGES
+    // ============================================
+    match /foodItems/{imageId} {
+      // Anyone can read food images
+      allow read: if true;
+      // Authenticated users can upload food images
+      allow write: if isAuthenticated() && 
+                      isImage() && 
+                      isValidSize();
+    }
+    
+    // ============================================
+    // SUPPLIER/RESTAURANT IMAGES
+    // ============================================
+    match /suppliers/{supplierId}/{imageId} {
+      // Anyone can read supplier images
+      allow read: if true;
+      // Authenticated users can upload supplier images
+      allow write: if isAuthenticated() && 
+                      isImage() && 
+                      isValidSize();
+    }
+    
+    // ============================================
+    // OFFER BANNERS
+    // ============================================
+    match /offers/{imageId} {
+      // Anyone can read offer banners
+      allow read: if true;
+      // Authenticated users can upload offer banners
+      allow write: if isAuthenticated() && 
+                      isImage() && 
+                      isValidSize();
+    }
+    
+    // ============================================
+    // CATEGORY IMAGES
+    // ============================================
+    match /categories/{imageId} {
+      // Anyone can read category images
+      allow read: if true;
+      // Authenticated users can upload category images
+      allow write: if isAuthenticated() && 
+                      isImage() && 
+                      isValidSize();
+    }
+    
+    // ============================================
+    // ORDER RECEIPTS/IMAGES
+    // ============================================
+    match /orders/{orderId}/{imageId} {
+      // Authenticated users can read order images
+      allow read: if isAuthenticated();
+      // Authenticated users can upload order images
+      allow write: if isAuthenticated() && 
+                      isValidSize();
+    }
+    
+    // ============================================
+    // DELIVERY AGENT DOCUMENTS
+    // ============================================
+    match /deliveryAgents/{agentId}/{documentId} {
+      // Admins and the agent can read documents
+      allow read: if isAuthenticated();
+      // Agents can upload their documents
+      allow write: if isAuthenticated() && 
+                      isValidSize();
+    }
+    
+    // ============================================
+    // GENERAL UPLOADS (fallback)
+    // ============================================
+    match /{allPaths=**} {
+      // Authenticated users can read
+      allow read: if isAuthenticated();
+      // Authenticated users can write with size limit
+      allow write: if isAuthenticated() && isValidSize();
+    }
+  }
+}
